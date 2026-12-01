@@ -1,65 +1,93 @@
 # Manga PDF Merger
 
-A command-line tool to sort PDF files by chapter numbers, remove known credit pages using reference image matching, and merge them into a single PDF.
-
-> **Important Limitation:** This program does not use AI or OCR to automatically detect new credit pages. It only compares page images against the reference images stored in `credit_images`. If you en[...] 
+A Windows utility that sorts chapter PDFs, removes credit pages matching supplied reference images, and merges the remaining pages into a single PDF. It is part of the CER3ERUS TECH DAD (Drag and Drop) series.
 
 ## Features
 
-- Drag-and-drop integration: Supports dragging PDF files onto run.bat (or its shortcut) for quick execution.
-- Sorts files by chapter numbers parsed from filenames and inserts chapter separator pages.
-- Compares every page in the PDF against reference images, including those inside subfolders of `credit_images`.
-- Automatically removes pages that match reference images before merging.
-- If image verification fails, the program alerts the user and falls back to the original PDF without blindly deleting pages.
+- Accepts multiple PDF files through drag and drop onto `run.bat` or a Windows shortcut.
+- Sorts files by chapter numbers found in their names and inserts separator pages.
+- Compares pages with reference images stored in `credit_images`, including its subfolders.
+- Validates the merged output before moving the original PDFs to the Recycle Bin.
+- Keeps the original PDFs if processing or output validation fails.
 
-Matching is image-based rather than text-based, so it may not recognize credit pages that are cropped, rearranged, or heavily modified compared to the reference images. Providing multiple referenc[...]
+Credit-page detection is based on image comparison. The program does not use OCR or AI and may not recognize pages that differ substantially from the supplied references.
+
+## How to use
+
+1. Download or clone the complete program folder. Keep `merge_manga.py`, `run.bat`, `requirements.txt`, and `credit_images` together.
+2. Install Python 3.10 or later with the Python Launcher, and install Poppler for Windows. Add Poppler's `Library\bin` directory to `PATH`, or set the `POPPLER_PATH` environment variable to that directory.
+3. Drag the chapter PDFs onto `run.bat`. A Windows shortcut to `run.bat` can also be used as a drop target. Include chapter numbers in the filenames, such as `Series Chapter 1.pdf`.
+4. The merged PDF is saved beside the first input file. After successful validation, the source PDFs are moved to the Recycle Bin. Review the output and restore originals from the Recycle Bin if needed.
+
+The program installs missing Python packages from `requirements.txt` on first launch. An internet connection is required for this setup.
+
+## Reference images
+
+The repository includes the `credit_images` folder, but does not include reference images. To identify a credit page, save a representative image as PNG, JPG, JPEG, or WEBP and place it in that folder or one of its subfolders. Add only images that you have permission to use and publish. Matching is not guaranteed for pages that have been cropped, rearranged, or substantially changed.
+
+## Technical notes
+
+- Pages are rendered with Poppler and compared with the supplied reference images.
+- The output is first written to a temporary file. The program checks that it can be opened, that its page count matches the expected count, and that its size is within the configured tolerance before selecting the final output path.
+- Existing files are not overwritten; a new name is selected when necessary.
+- If processing or validation fails, the original PDFs are retained.
+- After successful validation, `send2trash` moves the input PDFs to the Recycle Bin.
 
 ## Requirements
 
 - Windows
-- Python 3.10 or higher
-- [Poppler for Windows](https://github.com/oschwartz10612/poppler-windows) (required for rendering PDF pages as images)
+- Python 3.10 or later and the `py -3` launcher
+- Poppler for Windows
+- Python packages listed in `requirements.txt`; missing packages are installed automatically on first launch
 
-## Fresh Windows Installation
+## Tests
 
-1. Install Python 3.10+ from [python.org](https://www.python.org/downloads/windows/) and make sure to check the option to install the Python Launcher (`py`).
-2. Download and extract Poppler for Windows, then add the Poppler `Library\bin` folder to your Windows `PATH`, or update `POPPLER_PATH` in `merge_manga.py` to point to that directory.
-3. Download or clone the program folder, keeping `merge_manga.py`, `run.bat`, and `credit_images` together.
-4. Open PowerShell inside the program directory and install the required dependencies:
+Run the existing test suite from the program folder:
 
 ```powershell
-py -3 -m pip install -r requirements.txt```
+py -3 -m unittest discover -s tests -v
+```
 
+## Project files
 
-## Creating a Windows shortcut (quick usage)
+```text
+Cer3erusPDFmerge/
+├── credit_images/
+│   └── README.md
+├── tests/
+│   └── test_credit_page_filter.py
+├── resources/
+│   └── support-qr.png
+├── merge_manga.py
+├── run.bat
+├── requirements.txt
+├── LICENSE
+├── README.md
+└── อ่านฉัน.md
+```
 
-If you want an easy drag-and-drop way to run the merger on a folder of chapter PDFs, create a Windows shortcut that points to `run.bat` and then copy that shortcut into each series folder.
+`run.bat` accepts PDF files dropped onto it. A Windows shortcut created from `run.bat` can also be used as a drop target.
 
-Steps (English):
+## License and contact
 
-1. In the program folder, right-click an empty area, choose "New" → "Shortcut".
-2. When the Create Shortcut dialog opens, browse to and select `run.bat` (or type its full path), then click "Next".
-3. Give the shortcut a name such as `PDFMerge` and click "Finish".
-4. Copy the created `PDFMerge` shortcut.
-5. Navigate to a folder that contains your manga series PDFs, right-click an empty area and choose "Paste" to place the shortcut in that folder.
-6. To merge, select the chapter PDF files (for example `TEST ep 01` through `TEST ep 05`) and drag them onto the `PDFMerge` shortcut. The program will run using the files you dropped.
+See [LICENSE](./LICENSE) for the terms that apply to CER3ERUS TECH materials. Reference images are not included in this repository; their owners' terms remain applicable.
 
-Key points:
+For project questions, contact [cer3eruspav@gmail.com](mailto:cer3eruspav@gmail.com).
 
-- The shortcut MUST be in the same folder as the manga PDFs you want to merge.
-- You can create multiple shortcut copies and place each inside different series folders so you don't have to move files around.
+## Developer and support
 
-ขั้นตอน (ภาษาไทย):
+- **Developer:** CER3ERUS TECH
+- **GitHub:** [cer3eruspav](https://github.com/cer3eruspav)
+- **Project:** DAD (Drag and Drop) series
 
-1. ในโฟลเดอร์โปรแกรม ให้คลิกขวาที่พื้นที่ว่าง แล้วเลือก "New" → "Shortcut" (สร้างช็อตคัต).
-2. ในหน้าต่าง Create Shortcut ให้เลื่อนหาและระบุตำแหน่งไฟล์ `run.bat` แล้วกด "Next".
-3. ตั้งชื่อช็อตคัตเป็นตัวอย่างเช่น `PDFMerge` แล้วกด "Finish".
-4. คัดลอกช็อตคัต `PDFMerge` ที่สร้างขึ้น.
-5. ไปยังโฟลเดอร์ที่เก็บไฟล์ PDF ซีรีส์มังงะของคุณ คลิกขวาที่พื้นที่ว่างแล้วเลือก "Paste" เพื่อวางช็อตคัตไว้ที่นั่น.
-6. เมื่อต้องการรวมไฟล์ ให้เลือกไฟล์บท (เช่น `TEST ep 01` ถึง `TEST ep 05`) แล้วลากมาวางบนช็อตคัต `PDFMerge` โปรแกรมจะรันกับไฟล์ที่คุณวางไว้.
+Support is optional and does not change the project's usage terms.
 
-ข้อควรทราบ:
+**USDT (TRON / TRC-20)**
 
-- ช็อตคัตต้องอยู่ในโฟลเดอร์เดียวกับไฟล์ PDF มังงะเพื่อให้การทำงานถูกต้อง.
-- สามารถสร้างช็อตคัตหลายๆ อันและวางไว้ในแต่ละโฟลเดอร์ซีรีส์ได้เพื่อความสะดวก.
+```text
+TQSPCZAYQGe5pabMMToDpS2yQMWvXuQW
+```
 
+![USDT on TRON support QR code](./resources/support-qr.png)
+
+> **TRC-20 network only.** Sending on the wrong network may result in permanent loss.

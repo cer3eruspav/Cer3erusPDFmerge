@@ -2,6 +2,43 @@ import sys
 import os
 import re
 import tempfile
+import subprocess
+
+REQUIRED_LIBRARIES = (
+    ("pypdf", "pypdf"),
+    ("send2trash", "send2trash"),
+    ("reportlab", "reportlab"),
+    ("Pillow", "PIL"),
+    ("pdf2image", "pdf2image"),
+)
+
+
+def ensure_dependencies():
+    """Install missing Python packages on first launch."""
+    missing_packages = []
+    for package_name, module_name in REQUIRED_LIBRARIES:
+        try:
+            __import__(module_name)
+        except ImportError:
+            missing_packages.append(package_name)
+
+    if not missing_packages:
+        return
+
+    print("[Setup] Installing required Python packages: {0}".format(
+        ", ".join(missing_packages)
+    ))
+    try:
+        subprocess.check_call(
+            [sys.executable, "-m", "pip", "install", *missing_packages]
+        )
+    except (OSError, subprocess.CalledProcessError) as error:
+        print("[Error] Could not install required packages: {0}".format(error))
+        raise SystemExit(1) from error
+
+
+ensure_dependencies()
+
 from pypdf import PdfReader, PdfWriter, PdfMerger
 from send2trash import send2trash
 from reportlab.lib.pagesizes import letter
@@ -11,10 +48,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from PIL import Image, ImageChops
 from pdf2image import convert_from_path
 
-# ==========================================
-# Set Poppler path here
-# ==========================================
-POPPLER_PATH = r"D:\AI\Envs\poppler\Library\bin"
+# Optionally set POPPLER_PATH to override the Poppler location on PATH.
+POPPLER_PATH = os.environ.get("POPPLER_PATH")
 CREDIT_MATCH_SIZE = (96, 128)
 CREDIT_MATCH_THRESHOLD = 0.12
 CREDIT_BACKGROUND_THRESHOLD = 245
@@ -101,7 +136,11 @@ def remove_credit_pages(pdf_path, credit_images):
             return pdf_path, 0
 
         pages_to_skip = set()
-        poppler_path = POPPLER_PATH if os.path.isdir(POPPLER_PATH) else None
+        poppler_path = (
+            POPPLER_PATH
+            if POPPLER_PATH and os.path.isdir(POPPLER_PATH)
+            else None
+        )
         for batch_start in range(0, total_pages, PDF_RENDER_BATCH_SIZE):
             batch_end = min(batch_start + PDF_RENDER_BATCH_SIZE, total_pages)
             images = convert_from_path(

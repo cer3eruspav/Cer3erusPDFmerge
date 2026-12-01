@@ -134,15 +134,15 @@ class CreditPageFilterTests(unittest.TestCase):
                 self.assertEqual(source.read(), original_bytes)
             self.assertFalse(
                 os.path.exists(
-                    os.path.join(directory, "Series ตอนที่ 1 (2).pdf")
+                    os.path.join(directory, "Series Chapter 1.pdf")
                 )
             )
             trash_mock.assert_not_called()
 
     def test_successful_merge_avoids_source_and_existing_output_paths(self):
         with tempfile.TemporaryDirectory() as directory:
-            source_path = os.path.join(directory, "Series ตอนที่ 1.pdf")
-            existing_output = os.path.join(directory, "Series ตอนที่ 1 (2).pdf")
+            source_path = os.path.join(directory, "Series Chapter 1.pdf")
+            existing_output = os.path.join(directory, "Series Chapter 1 (2).pdf")
             document = canvas.Canvas(source_path)
             document.drawString(40, 750, "original source")
             document.save()
@@ -156,7 +156,7 @@ class CreditPageFilterTests(unittest.TestCase):
             ), patch("merge_manga.send2trash") as trash_mock:
                 merge_manga.merge_manga()
 
-            merged_path = os.path.join(directory, "Series ตอนที่ 1 (3).pdf")
+            merged_path = os.path.join(directory, "Series Chapter 1 (3).pdf")
             self.assertTrue(os.path.exists(source_path))
             with open(source_path, "rb") as source:
                 self.assertEqual(source.read(), original_bytes)
@@ -199,7 +199,7 @@ class CreditPageFilterTests(unittest.TestCase):
                     pass
 
             with patch("merge_manga.PdfMerger", OversizedMerger):
-                with self.assertRaisesRegex(ValueError, "ต่างจากขนาดรวม"):
+                with self.assertRaisesRegex(ValueError, "differs from expected source size"):
                     merge_manga.write_and_validate_merge([source_path], output_path)
 
             self.assertTrue(os.path.exists(source_path))

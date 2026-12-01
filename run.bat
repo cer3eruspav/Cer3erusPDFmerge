@@ -11,7 +11,7 @@ py -3 "%~dp0merge_manga.py" %*
 echo.
 echo --------------------------------------------------
 echo  Processing complete! Countdown to close the window...
-echo  (If you drag and drop a new set of files now, it will merge them automatically)
+echo  Run this launcher again to process another set of files.
 echo --------------------------------------------------
 
 :: 10-second countdown
