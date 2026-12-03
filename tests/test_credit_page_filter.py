@@ -228,11 +228,11 @@ class MangaFilenameParsingTests(unittest.TestCase):
     def test_special_marker_at_end_is_still_detected(self):
         self.assertEqual(
             merge_manga.parse_manga_info("Series Special.pdf"),
-            ("Series", None, True, ""),
+            ("Series", None, True, "", False),
         )
         self.assertEqual(
             merge_manga.parse_manga_info("Series ตอนพิเศษ.pdf"),
-            ("Series", None, True, ""),
+            ("Series", None, True, "", False),
         )
 
 

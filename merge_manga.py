@@ -262,6 +262,7 @@ def parse_manga_info(filename_full):
     base_title = name_without_ext
     ep_num = None
     sub_title = ""
+    is_merged_range = False
 
     if is_special:
         parts = re.split(special_pattern, name_without_ext, flags=re.IGNORECASE)
@@ -281,10 +282,13 @@ def parse_manga_info(filename_full):
         if match:
             base_title = match.group(1).strip()
             ep_str = match.group(2)
-            raw_sub = match.group(3) if len(match.groups()) >= 3 else ""
+            raw_sub = (match.group(3) if len(match.groups()) >= 3 else None) or ""
 
             if ep_str:
                 ep_num = float(ep_str)
+
+            if re.match(r'^\s*-\s*\d+(?:\.\d+)?', raw_sub):
+                is_merged_range = True
 
             sub_title = re.sub(r'\[?\s*(?:จบ|end)\s*\]?', '', raw_sub, flags=re.IGNORECASE).strip().lstrip('-').strip()
         else:
@@ -310,7 +314,7 @@ def parse_manga_info(filename_full):
 
     base_title = re.sub(r'\s+(?:ตอนที่|ตอน|chapter|ep)\s*$', '', base_title, flags=re.IGNORECASE).strip().rstrip('-').strip()
 
-    return base_title, ep_num, is_special, sub_title
+    return base_title, ep_num, is_special, sub_title, is_merged_range
 
 def merge_manga():
     if len(sys.argv) < 2:
@@ -330,13 +334,14 @@ def merge_manga():
     file_info_list = []
     for f in input_files:
         fname = os.path.basename(f)
-        b_title, ep_n, is_sp, s_title = parse_manga_info(fname)
+        b_title, ep_n, is_sp, s_title, is_merged = parse_manga_info(fname)
         file_info_list.append({
             'path': f,
             'base_title': b_title,
             'ep_num': ep_n if ep_n is not None else 0.0,
             'is_special': is_sp,
             'sub_title': s_title,
+            'is_merged': is_merged,
             'filename': fname
         })
 
@@ -381,7 +386,9 @@ def merge_manga():
             temp_files_to_clean.append(cleaned_pdf_path)
 
         should_create_sep = False
-        if is_sp:
+        if item['is_merged']:
+            should_create_sep = False
+        elif is_sp:
             should_create_sep = True
             sep_text = "Special"
             if sub_title:
